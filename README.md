@@ -932,7 +932,10 @@ Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
 
 Dual-licensed under either the
 [Apache License, Version 2.0](LICENSE-APACHE) or the
-[MIT license](LICENSE-MIT), at your option. See [LICENSE](LICENSE).
+[MIT license](LICENSE-MIT), at your option
+(`SPDX-License-Identifier: Apache-2.0 OR MIT`). `LICENSE` carries the
+Apache-2.0 text so licence scanners recognise it; the MIT option stands
+unchanged in `LICENSE-MIT`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
