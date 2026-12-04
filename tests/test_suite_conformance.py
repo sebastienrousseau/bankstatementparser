@@ -607,7 +607,7 @@ def test_a_release_is_published_by_a_workflow_not_by_hand() -> None:
 # ---------------------------------------------------------------------------
 # This file
 # ---------------------------------------------------------------------------
-CANONICAL_SHA256 = "950a6ea78e17a122ec688f30b79c95fdd29a23e0ed78bb8c46eeb623d6e6e1de"  # fmt: skip # noqa: E501
+CANONICAL_SHA256 = "c6a29c5f83e8e732a6b9442dbe066ded5bf6e4f9282534b347c49f829aeb39b2"  # fmt: skip # noqa: E501
 
 
 def test_this_file_is_the_canonical_copy() -> None:
