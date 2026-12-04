@@ -2,7 +2,7 @@
 name = "bankstatementparser"
 version = "0.0.37"
 description = "Parse bank statements (CAMT, PAIN.001, MT940, MT942, OFX, BAI2, CSV, and PDF) into unified Transactions with treasury analytics, 2-way reconciliation, PDF forensics, and ledger export."
-authors = ["Sebastien Rousseau <sebastian.rousseau@gmail.com>"]
+authors = ["Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"]
 license = "Apache-2.0 OR MIT"
 readme = "README.md"
 repository = "https://github.com/sebastienrousseau/bankstatementparser"

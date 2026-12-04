@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `LICENSE` now carries the Apache-2.0 text, byte-identical to
+  `LICENSE-APACHE`, so GitHub and OpenSSF Scorecard recognise the
+  licence (it was a pointer file, which both read as no licence). The
+  terms do not change: Apache-2.0 OR MIT, with the MIT option in
+  `LICENSE-MIT`.
+
 ## [0.0.37] - 2026-11-28
 
 ### Changed
