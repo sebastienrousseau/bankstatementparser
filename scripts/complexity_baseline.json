@@ -416,13 +416,6 @@
   "tests/test_security_updated.py": {
     "file_lines": 588
   },
-  "tests/test_suite_conformance.py": {
-    "file_lines": 678
-  },
-  "tests/test_suite_conformance.py::_dev_spec": {
-    "cognitive": 23,
-    "cyclomatic": 12
-  },
   "tests/test_transaction_deduplicator.py::test_transaction_from_camt_style_record": {
     "cyclomatic": 11
   },

@@ -7,7 +7,7 @@ body:
     id: version
     attributes:
       label: bankstatementparser Version
-      placeholder: "0.0.37"
+      placeholder: "0.0.38"
     validations:
       required: true
   - type: dropdown
