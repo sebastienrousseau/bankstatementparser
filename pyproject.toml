@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "bankstatementparser"
-version = "0.0.37"
+version = "0.0.38"
 description = "Parse bank statements (CAMT, PAIN.001, MT940, MT942, OFX, BAI2, CSV, and PDF) into unified Transactions with treasury analytics, 2-way reconciliation, PDF forensics, and ledger export."
 authors = ["Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"]
 license = "Apache-2.0 OR MIT"
@@ -124,7 +124,7 @@ build-backend = "poetry.core.masonry.api"
 [tool.black]
 # The vendored conformance test carries a digest of its own bytes,
 # so reformatting it would invalidate the check it exists to make.
-extend-exclude = "tests/test_suite_conformance\\.py"
+extend-exclude = "tests/test_suite_conformance.*\\.py"
 line-length = 72
 target-version = ["py310"]
 
@@ -142,7 +142,7 @@ known_first_party = "bankstatementparser"
 # It is maintained centrally and linted there; letting ruff rewrite
 # it here -- even to drop a noqa this repository does not need --
 # invalidates the very check it exists to make.
-extend-exclude = ["tests/test_suite_conformance.py"]
+extend-exclude = ["tests/test_suite_conformance*.py"]
 target-version = "py310"
 line-length = 79
 src = ["bankstatementparser", "tests", "examples", "scripts"]
