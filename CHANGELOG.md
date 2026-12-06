@@ -26,6 +26,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The suite count in `README.md` and `FAQ.md` moves from 1093 to 1095
   tests: the second file's own canonical check and the new presence
   check.
+- `tests/test_suite_conformance.py` and
+  `tests/test_suite_conformance_tooling.py` take the current canonical
+  copies from code-portfolio-compliance (`suite_conformance/`, rolled
+  out with `tools/suite_rollout.py`): their docstrings and the
+  self-check's failure message now say where to change them. No
+  assertion changes.
 
 ## [0.0.37] - 2026-11-28
 

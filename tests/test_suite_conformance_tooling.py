@@ -2,11 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Suite conformance: what every repository ships, its toolchain and its CI.
 
-Generated from the same canonical set as `test_suite_conformance.py`, whose
-docstring carries the history behind these checks, and vendored into each
-repository unchanged. `test_this_file_is_the_canonical_copy` fails if a
-local edit drifts from the canonical copy; change the canonical one and
-re-run the rollout, never this.
+Vendored unchanged into each repository in the suite, alongside
+`test_suite_conformance.py`, whose docstring carries the history behind
+these checks. The canonical copy lives in
+sebastienrousseau/code-portfolio-compliance under `suite_conformance/`:
+change it there, restamp it and roll it out with `tools/suite_rollout.py`,
+never here. `test_this_file_is_the_canonical_copy` fails if a local edit
+drifts from the canonical copy.
 """
 
 from __future__ import annotations
@@ -25,9 +27,10 @@ else:  # pragma: no cover - version dependent
     # `tomllib` is stdlib only from 3.11, and the suite floor is 3.10.
     import tomli as tomllib
 
-# Normally the repository this file sits in. The environment override exists
-# for the rollout tool, which checks every repository in the suite from one
-# place; nothing in CI sets it.
+# Normally the repository this file sits in. The environment override runs
+# the canonical copy against another repository, from code-portfolio-
+# compliance: `SUITE_CONFORMANCE_ROOT=<repo> pytest suite_conformance/`.
+# Nothing in CI sets it.
 ROOT = Path(
     os.environ.get("SUITE_CONFORMANCE_ROOT")
     or Path(__file__).resolve().parent.parent
@@ -392,15 +395,15 @@ def test_a_release_is_published_by_a_workflow_not_by_hand() -> None:
 # ---------------------------------------------------------------------------
 # This file
 # ---------------------------------------------------------------------------
-CANONICAL_SHA256 = "9f610c55f0f878f148789b37ab5711be596880dd5dabe71127da669c02e7f522"  # fmt: skip # noqa: E501
+CANONICAL_SHA256 = "f9355fa58201639802fd4d963dc965b5cf34bb92b28e22514cdb7683e02f2d54"  # fmt: skip # noqa: E501
 
 
 def test_this_file_is_the_canonical_copy() -> None:
     """Vendored, so it can drift. This is what stops it.
 
-    Edit the canonical copy and re-run the rollout. A repository that needs an
-    exemption should say so in its own test file, not by quietly weakening the
-    shared one.
+    Edit the canonical copy in code-portfolio-compliance (`suite_conformance/`)
+    and roll it out. A repository that needs an exemption should say so in its
+    own test file, not by quietly weakening the shared one.
     """
     if CANONICAL_SHA256 == "PLACEHOLDER":  # pragma: no cover - pre-rollout
         pytest.skip("canonical hash not yet stamped")
@@ -417,5 +420,6 @@ def test_this_file_is_the_canonical_copy() -> None:
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
     assert digest == CANONICAL_SHA256, (
         "this file has been edited away from the canonical suite copy; "
-        "change the canonical one and re-run the rollout"
+        "change the canonical one in code-portfolio-compliance "
+        "(suite_conformance/) and roll it out"
     )

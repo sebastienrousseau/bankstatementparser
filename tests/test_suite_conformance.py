@@ -2,14 +2,16 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 """Suite conformance: the invariants every repository in the family holds.
 
-These files are generated from one canonical set and vendored into each
-repository in the suite, so every one asserts the same things. They are
-split by theme to keep each within the suite's 500-line ceiling: this holds
-versioning, the coverage gate and the Python floor, and
-`test_suite_conformance_tooling.py` holds what every repository ships, its
-toolchain and its CI. Each file's `test_this_file_is_the_canonical_copy`
-fails if a local edit drifts from its canonical copy; change the canonical
-one and re-run the rollout, never these.
+These files are vendored unchanged into each repository in the suite, so
+every one asserts the same things. The canonical copies live in
+sebastienrousseau/code-portfolio-compliance under `suite_conformance/`:
+change them there, restamp them and roll them out with
+`tools/suite_rollout.py`, never here. They are split by theme to keep each
+within the suite's 500-line ceiling: this holds versioning, the coverage
+gate and the Python floor, and `test_suite_conformance_tooling.py` holds
+what every repository ships, its toolchain and its CI. Each file's
+`test_this_file_is_the_canonical_copy` fails if a local edit drifts from
+its canonical copy.
 
 Each assertion here exists because the suite has already shipped the failure it
 describes:
@@ -44,9 +46,10 @@ else:  # pragma: no cover - version dependent
     # `tomllib` is stdlib only from 3.11, and the suite floor is 3.10.
     import tomli as tomllib
 
-# Normally the repository this file sits in. The environment override exists
-# for the rollout tool, which checks every repository in the suite from one
-# place; nothing in CI sets it.
+# Normally the repository this file sits in. The environment override runs
+# the canonical copy against another repository, from code-portfolio-
+# compliance: `SUITE_CONFORMANCE_ROOT=<repo> pytest suite_conformance/`.
+# Nothing in CI sets it.
 ROOT = Path(
     os.environ.get("SUITE_CONFORMANCE_ROOT")
     or Path(__file__).resolve().parent.parent
@@ -284,15 +287,15 @@ def test_coverage_measures_branches_not_just_lines() -> None:
 # ---------------------------------------------------------------------------
 # This file
 # ---------------------------------------------------------------------------
-CANONICAL_SHA256 = "13a7943099f2545496cde96f944c0c01316b243f124ffd2dfe9387fdf3d071dd"  # fmt: skip # noqa: E501
+CANONICAL_SHA256 = "b742e7fb9757381a5577f9225f28ce0ce3f41ce3a2392932e9ce328913d6a128"  # fmt: skip # noqa: E501
 
 
 def test_this_file_is_the_canonical_copy() -> None:
     """Vendored, so it can drift. This is what stops it.
 
-    Edit the canonical copy and re-run the rollout. A repository that needs an
-    exemption should say so in its own test file, not by quietly weakening the
-    shared one.
+    Edit the canonical copy in code-portfolio-compliance (`suite_conformance/`)
+    and roll it out. A repository that needs an exemption should say so in its
+    own test file, not by quietly weakening the shared one.
     """
     if CANONICAL_SHA256 == "PLACEHOLDER":  # pragma: no cover - pre-rollout
         pytest.skip("canonical hash not yet stamped")
@@ -309,7 +312,8 @@ def test_this_file_is_the_canonical_copy() -> None:
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
     assert digest == CANONICAL_SHA256, (
         "this file has been edited away from the canonical suite copy; "
-        "change the canonical one and re-run the rollout"
+        "change the canonical one in code-portfolio-compliance "
+        "(suite_conformance/) and roll it out"
     )
 
 
