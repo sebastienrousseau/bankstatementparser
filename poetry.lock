@@ -4799,15 +4799,15 @@ diagrams = ["jinja2", "railroad-diagrams"]
 
 [[package]]
 name = "pypdf"
-version = "7.1.1"
+version = "7.4.2"
 description = "A pure-python PDF library capable of splitting, merging, cropping, and transforming PDF files"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
 markers = "extra == \"hybrid\" or extra == \"hybrid-plus\" or extra == \"hybrid-vision\""
 files = [
-    {file = "pypdf-7.1.1-py3-none-any.whl", hash = "sha256:04c5680d4b4cfa04ab505b09393fc949860c34a4dad6565284d11a2f5c3ce8b1"},
-    {file = "pypdf-7.1.1.tar.gz", hash = "sha256:2eff4e2fc5fb22a6d6711e6f1166cdc9ab5765d90cd0d77dfea3f4aa91a27b1d"},
+    {file = "pypdf-7.4.2-py3-none-any.whl", hash = "sha256:50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7"},
+    {file = "pypdf-7.4.2.tar.gz", hash = "sha256:f1051628b0743fbbb547b7d2a2cfac8a66dafd038605502b8a0f5fd815ce9f59"},
 ]
 
 [package.dependencies]
@@ -6266,4 +6266,4 @@ polars = ["polars"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<4.0"
-content-hash = "9d91f5364ca71def744da2ad170c0e2f6494e89db5457f1d5b4da88a2a886308"
+content-hash = "662e7151a6908c6e1d1ff2ef622e4d4c4b51595ac40ae1ff9b01ab77d05b5bab"
