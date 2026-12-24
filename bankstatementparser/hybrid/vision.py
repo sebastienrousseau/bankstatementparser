@@ -36,7 +36,6 @@ from collections.abc import Callable
 from contextlib import ExitStack, closing
 from dataclasses import dataclass
 from decimal import Decimal
-from io import BytesIO
 from pathlib import Path
 from typing import Any, Optional, Union
 
@@ -46,6 +45,7 @@ from .._llm_common import (
     warn_if_data_leaves_machine,
 )
 from ..transaction_models import BoundingBox, Transaction
+from ._png import bitmap_size, bitmap_to_png
 from .llm_extractor import (
     LLMExtractionResult,
     LLMExtractorError,
@@ -411,12 +411,7 @@ class VisionExtractor:
                         bitmap = resources.enter_context(
                             closing(page.render(scale=self.render_scale))
                         )
-                        pil_image = resources.enter_context(
-                            closing(bitmap.to_pil())
-                        )
-                        buffer = BytesIO()
-                        pil_image.save(buffer, format="PNG")
-                        rendered.append(buffer.getvalue())
+                        rendered.append(bitmap_to_png(bitmap))
                     except Exception as exc:
                         raise VisionExtractorError(
                             f"Failed to render page {page_index}: {exc}"
@@ -464,15 +459,12 @@ class VisionExtractor:
                         bitmap = resources.enter_context(
                             closing(page.render(scale=self.render_scale))
                         )
-                        pil_image = resources.enter_context(
-                            closing(bitmap.to_pil())
-                        )
+                        _width, height = bitmap_size(bitmap)
                     except Exception as exc:
                         raise VisionExtractorError(
                             f"Failed to render page {page_index}: {exc}"
                         ) from exc
 
-                    width, height = pil_image.size
                     strip_height = height // self.n_strips
                     overlap = int(strip_height * STRIP_OVERLAP_FRACTION)
 
@@ -483,19 +475,17 @@ class VisionExtractor:
                             (strip_index + 1) * strip_height + overlap,
                         )
                         try:
-                            with closing(
-                                pil_image.crop((0, top, width, bottom))
-                            ) as strip_image:
-                                buffer = BytesIO()
-                                strip_image.save(buffer, format="PNG")
-                                all_strips.append(
-                                    _RenderedStrip(
-                                        buffer.getvalue(),
-                                        page_index,
-                                        top / height,
-                                        bottom / height,
-                                    )
+                            png_bytes = bitmap_to_png(
+                                bitmap, top=top, bottom=bottom
+                            )
+                            all_strips.append(
+                                _RenderedStrip(
+                                    png_bytes,
+                                    page_index,
+                                    top / height,
+                                    bottom / height,
                                 )
+                            )
                         except Exception as exc:
                             raise VisionExtractorError(
                                 f"Failed to render strip {strip_index} of "

@@ -147,6 +147,12 @@ def test_extract_text_pypdf_read_failure_raises(
 def test_extract_text_pdfplumber_engine(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from ._png_assertions import (
+        verify_pypdfium2_engine,
+        verify_raw_png_encoder,
+    )
+
+    verify_raw_png_encoder()
     pdf_path = tmp_path / "demo.pdf"
     pdf_path.write_bytes(b"%PDF-1.4 stub")
 
@@ -166,9 +172,10 @@ def test_extract_text_pdfplumber_engine(
     fake = types.ModuleType("pdfplumber")
     fake.open = lambda _path: _PDF()  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "pdfplumber", fake)
-
-    pages = pdf_text.extract_text_pages(pdf_path, engine="pdfplumber")
-    assert pages == ["plumber text"]
+    assert pdf_text.extract_text_pages(pdf_path, engine="pdfplumber") == [
+        "plumber text"
+    ]
+    verify_pypdfium2_engine(pdf_path, monkeypatch)
 
 
 def test_extract_text_pdfplumber_missing_raises(
@@ -179,6 +186,9 @@ def test_extract_text_pdfplumber_missing_raises(
     monkeypatch.setitem(sys.modules, "pdfplumber", None)
     with pytest.raises(PDFExtractionError, match="pdfplumber is required"):
         pdf_text.extract_text_pages(pdf_path, engine="pdfplumber")
+    monkeypatch.setitem(sys.modules, "pypdfium2", None)
+    with pytest.raises(PDFExtractionError, match="pypdfium2 is required"):
+        pdf_text.extract_text_pages(pdf_path, engine="pypdfium2")
 
 
 def test_extract_text_pdfplumber_read_failure_raises(
@@ -195,3 +205,9 @@ def test_extract_text_pdfplumber_read_failure_raises(
     monkeypatch.setitem(sys.modules, "pdfplumber", fake)
     with pytest.raises(PDFExtractionError, match="Failed to read PDF"):
         pdf_text.extract_text_pages(pdf_path, engine="pdfplumber")
+
+    fake_pdfium = types.ModuleType("pypdfium2")
+    fake_pdfium.PdfDocument = _boom  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "pypdfium2", fake_pdfium)
+    with pytest.raises(PDFExtractionError, match="Failed to read PDF"):
+        pdf_text.extract_text_pages(pdf_path, engine="pypdfium2")

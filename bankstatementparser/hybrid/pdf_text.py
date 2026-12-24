@@ -16,18 +16,20 @@
 """PDF text extraction for the hybrid pipeline.
 
 Default backend is :mod:`pypdf` (lightweight, MIT, no system deps).
-``[hybrid-plus]`` users can opt-in to :mod:`pdfplumber` for higher
-fidelity table extraction by passing ``engine="pdfplumber"``.
+``[hybrid-plus]`` users can opt-in to :mod:`pypdfium2` (or an
+externally installed :mod:`pdfplumber`) for higher-fidelity layout
+and table extraction by passing ``engine="pypdfium2"``.
 """
 
 from __future__ import annotations
 
 import re
+from contextlib import closing
 from pathlib import Path
 from typing import Literal, Union
 
 PathLike = Union[str, Path]
-Engine = Literal["pypdf", "pdfplumber"]
+Engine = Literal["pypdf", "pypdfium2", "pdfplumber"]
 
 
 class PDFExtractionError(RuntimeError):
@@ -90,6 +92,8 @@ def extract_text_pages(
 
     if engine == "pypdf":
         pages = _extract_with_pypdf(pdf_path)
+    elif engine == "pypdfium2":
+        pages = _extract_with_pypdfium2(pdf_path)
     elif engine == "pdfplumber":
         pages = _extract_with_pdfplumber(pdf_path)
     else:
@@ -110,6 +114,32 @@ def _extract_with_pypdf(pdf_path: Path) -> list[str]:
     try:
         reader = PdfReader(str(pdf_path))
         return [page.extract_text() or "" for page in reader.pages]
+    except Exception as exc:
+        raise PDFExtractionError(
+            f"Failed to read PDF {pdf_path}: {exc}"
+        ) from exc
+
+
+def _extract_with_pypdfium2(pdf_path: Path) -> list[str]:
+    """Extract per-page text using the ``pypdfium2`` engine."""
+    try:
+        import pypdfium2 as pdfium
+    except ImportError as exc:
+        raise PDFExtractionError(
+            "pypdfium2 is required for engine='pypdfium2'. "
+            "Install with: pip install bankstatementparser[hybrid-plus]"
+        ) from exc
+
+    try:
+        with closing(pdfium.PdfDocument(str(pdf_path))) as pdf:
+            pages: list[str] = []
+            for index in range(len(pdf)):
+                with (
+                    closing(pdf[index]) as page,
+                    closing(page.get_textpage()) as textpage,
+                ):
+                    pages.append(textpage.get_text_bounded() or "")
+            return pages
     except Exception as exc:
         raise PDFExtractionError(
             f"Failed to read PDF {pdf_path}: {exc}"

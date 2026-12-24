@@ -52,7 +52,7 @@ flowchart TD
 | Path A + Path B (text-LLM for digital PDFs) | `pip install 'bankstatementparser[hybrid]'` |
 | Plus higher-fidelity table extraction | `pip install 'bankstatementparser[hybrid-plus]'` |
 | Plus vision (Path C, scans/photos) | `pip install 'bankstatementparser[hybrid-vision]'` |
-| To regenerate the sample PDFs | `pip install reportlab pillow pypdfium2` |
+| To regenerate the sample PDFs | `pip install reportlab pypdfium2` |
 
 For the **live** LLM examples, you also need either Ollama running
 locally or an API key for a hosted provider:
@@ -85,7 +85,7 @@ From the repository root:
 ```bash
 # 1. install
 pip install 'bankstatementparser[hybrid-vision]'
-pip install reportlab pillow
+pip install reportlab
 
 # 2. generate the synthetic PDFs (one-off)
 python examples/hybrid/generate_sample_pdfs.py
@@ -108,7 +108,7 @@ above to switch to the live path.
 
 | Script | Path | Live mode requires | Teaches |
 |---|---|---|---|
-| [`generate_sample_pdfs.py`](generate_sample_pdfs.py) | n/a | reportlab, pillow, pypdfium2 | How the two sample PDFs are produced. Tweak `TRANSACTIONS` to change the demo data. |
+| [`generate_sample_pdfs.py`](generate_sample_pdfs.py) | n/a | reportlab, pypdfium2 | How the two sample PDFs are produced. Tweak `TRANSACTIONS` to change the demo data. |
 | [`01_smart_ingest_deterministic.py`](01_smart_ingest_deterministic.py) | A | nothing | `smart_ingest()` against a CAMT.053 fixture, `source_method='deterministic'`, `transaction_hash` per row, $0 cost |
 | [`02_smart_ingest_text_llm.py`](02_smart_ingest_text_llm.py) | B | `BSP_HYBRID_MODEL` | Digital PDF → `pypdf` text → LiteLLM → `Transaction` rows. Mock mode shipped for offline runs. |
 | [`03_smart_ingest_vision.py`](03_smart_ingest_vision.py) | C | `BSP_HYBRID_VISION_MODEL` | Scan → `pypdfium2` render → multimodal LLM → rows. Demonstrates `LOW_TEXT_DENSITY_THRESHOLD` automatic handover and a `DISCREPANCY` outcome. |
@@ -199,7 +199,7 @@ LiteLLM points at the right endpoint.
 | `VisionExtractorError: Vision model required for processing` | `BSP_HYBRID_VISION_MODEL` unset | `export BSP_HYBRID_VISION_MODEL=ollama/llava` |
 | `LLMExtractorError: LLM completion failed: Connection refused` | Ollama not running | `ollama serve &` |
 | Live LLM returns malformed JSON | Model too small / too creative | Try a larger model or set `BSP_HYBRID_MODEL=ollama/llama3:70b` |
-| `LOW_TEXT_DENSITY` warning on a digital PDF | `pypdf` couldn't parse the text layer | Try `pip install 'bankstatementparser[hybrid-plus]'` (pdfplumber) and re-run |
+| `LOW_TEXT_DENSITY` warning on a digital PDF | `pypdf` couldn't parse the text layer | Try `pip install 'bankstatementparser[hybrid-plus]'` (pypdfium2) and re-run |
 | `DISCREPANCY` on a real statement | LLM dropped a row, or balances were mis-extracted | Re-run with a larger model, or pass `opening_balance=`/`closing_balance=` overrides to `smart_ingest()` |
 | Vision call hangs / times out at 600s with `ollama/llava` | Verified upstream LiteLLM ↔ Ollama integration bug: short prompts work fine, long system prompts hang. | **Resolved automatically as of v0.0.7** — the library now routes any `ollama/*` model through `bankstatementparser.hybrid.ollama_direct_completion`, bypassing LiteLLM entirely. If you're on v0.0.5 or v0.0.6, upgrade to v0.0.7 or pass `completion_fn=ollama_direct_completion` manually. |
 | Local llava-7b returns nonsense rows (wrong currency, fabricated dates, hallucinated transactions) | Smoke-tested with the synthetic scanned PDF: llava-7b is not capable enough for dense statement tables. | **As of v0.0.7 use `ollama/minicpm-v` instead** — explicitly trained for OCR/document tasks, ~33s on M-series, all 11 rows extracted from the synthetic statement. For production-grade extraction, use a hosted multimodal model (`gpt-4o`, `claude-opus-4-6`, `gemini-2.5-pro`). |

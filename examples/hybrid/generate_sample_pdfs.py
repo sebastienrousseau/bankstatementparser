@@ -15,7 +15,7 @@ photocopied or faxed statement, with no extractable text layer.
 Run once before any of the 0X_*.py examples:
 
     cd examples/hybrid
-    pip install reportlab pypdfium2 pillow
+    pip install reportlab pypdfium2
     python generate_sample_pdfs.py
 
 Cross-platform: pure Python, no system dependencies.
@@ -24,8 +24,10 @@ Cross-platform: pure Python, no system dependencies.
 from __future__ import annotations
 
 import sys
+import zlib
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 EXAMPLE_ROOT = Path(__file__).resolve().parent
 OUTPUT_DIR = EXAMPLE_ROOT / "sample_data"
@@ -100,17 +102,101 @@ def _try_import_pypdfium2() -> object:
         ) from exc
 
 
-def _try_import_pil() -> object:
-    """Import Pillow's Image or exit with an install hint."""
-    try:
-        from PIL import Image
+def _bitmap_to_rgb(bitmap: Any) -> tuple[int, int, bytes]:
+    """Extract raw ``(width, height, rgb_bytes)`` from a ``PdfBitmap``."""
+    width = int(bitmap.width)
+    height = int(bitmap.height)
+    stride = int(bitmap.stride)
+    channels = int(getattr(bitmap, "n_channels", 4))
+    rev = bool(getattr(bitmap, "rev_byteorder", True))
+    view = memoryview(bitmap.buffer).cast("B")
+    out = bytearray(width * height * 3)
+    dst = 0
+    row_bytes = width * channels
+    for row_idx in range(height):
+        row = view[row_idx * stride : row_idx * stride + row_bytes]
+        if channels == 4 and rev:
+            out[dst : dst + width * 3 : 3] = row[2::4]
+            out[dst + 1 : dst + width * 3 : 3] = row[1::4]
+            out[dst + 2 : dst + width * 3 : 3] = row[0::4]
+        elif channels == 3 and rev:
+            out[dst : dst + width * 3 : 3] = row[2::3]
+            out[dst + 1 : dst + width * 3 : 3] = row[1::3]
+            out[dst + 2 : dst + width * 3 : 3] = row[0::3]
+        else:
+            for px in range(0, row_bytes, channels):
+                out[dst : dst + 3] = row[px : px + 3]
+                dst += 3
+            continue
+        dst += width * 3
+    return width, height, bytes(out)
 
-        return Image
-    except ImportError as exc:
-        raise SystemExit(
-            "Pillow is required to wrap the rasterised pages.\n"
-            "Install it with: pip install pillow"
-        ) from exc
+
+def _serialize_pdf_objects(objects: list[bytes], cat_id: int) -> bytes:
+    """Serialize PDF 1.4 objects, cross-reference table, and trailer."""
+    buf = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = [0]
+    for idx, obj in enumerate(objects, start=1):
+        offsets.append(len(buf))
+        buf.extend(f"{idx} 0 obj\n".encode("ascii") + obj + b"\nendobj\n")
+    xref_pos = len(buf)
+    buf.extend(
+        f"xref\n0 {len(offsets)}\n0000000000 65535 f \n".encode("ascii")
+    )
+    for off in offsets[1:]:
+        buf.extend(f"{off:010d} 00000 n \n".encode("ascii"))
+    buf.extend(
+        f"trailer\n<< /Size {len(offsets)} /Root {cat_id} 0 R >>\n"
+        f"startxref\n{xref_pos}\n%%EOF\n".encode("ascii")
+    )
+    return bytes(buf)
+
+
+def _write_image_pdf(
+    target: Path,
+    pages: list[tuple[int, int, bytes]],
+    *,
+    dpi: float = 144.0,
+) -> None:
+    """Write raster ``(width, height, rgb)`` pages as an image-only PDF."""
+    objects: list[bytes] = [b""]
+    kid_refs: list[str] = []
+    for width, height, rgb in pages:
+        zrgb = zlib.compress(rgb)
+        im_id = len(objects) + 1
+        im_hdr = (
+            f"<< /Type /XObject /Subtype /Image /Width {width} "
+            f"/Height {height} /ColorSpace /DeviceRGB "
+            f"/BitsPerComponent 8 /Filter /FlateDecode "
+            f"/Length {len(zrgb)} >>\nstream\n"
+        ).encode("ascii")
+        objects.append(im_hdr + zrgb + b"\nendstream")
+
+        pt_w = width * 72.0 / dpi
+        pt_h = height * 72.0 / dpi
+        cmd = f"q {pt_w:.2f} 0 0 {pt_h:.2f} 0 0 cm /Im1 Do Q".encode("ascii")
+        c_id = len(objects) + 1
+        objects.append(
+            f"<< /Length {len(cmd)} >>\nstream\n".encode("ascii")
+            + cmd
+            + b"\nendstream"
+        )
+        p_id = len(objects) + 1
+        objects.append(
+            f"<< /Type /Page /Parent 1 0 R "
+            f"/MediaBox [0 0 {pt_w:.2f} {pt_h:.2f}] "
+            f"/Resources << /XObject << /Im1 {im_id} 0 R >> >> "
+            f"/Contents {c_id} 0 R >>".encode("ascii")
+        )
+        kid_refs.append(f"{p_id} 0 R")
+
+    objects[0] = (
+        f"<< /Type /Pages /Kids [{' '.join(kid_refs)}] "
+        f"/Count {len(kid_refs)} >>".encode("ascii")
+    )
+    cat_id = len(objects) + 1
+    objects.append(b"<< /Type /Catalog /Pages 1 0 R >>")
+    target.write_bytes(_serialize_pdf_objects(objects, cat_id))
 
 
 def render_digital_pdf(target: Path) -> None:
@@ -176,26 +262,19 @@ def render_scanned_pdf(source: Path, target: Path) -> None:
     path (Path C).
     """
     pdfium = _try_import_pypdfium2()  # type: ignore[misc]
-    _try_import_pil()  # ensure Pillow is installed before rendering
 
     pdf = pdfium.PdfDocument(str(source))
-    pages = []
+    pages: list[tuple[int, int, bytes]] = []
     for index in range(len(pdf)):
         page = pdf[index]
         bitmap = page.render(scale=2.0)
-        pages.append(bitmap.to_pil().convert("RGB"))
+        pages.append(_bitmap_to_rgb(bitmap))
 
     if not pages:
         raise RuntimeError(f"No pages rendered from {source}")
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    pages[0].save(
-        target,
-        format="PDF",
-        save_all=True,
-        append_images=pages[1:],
-        resolution=144.0,
-    )
+    _write_image_pdf(target, pages, dpi=144.0)
 
 
 def main() -> None:

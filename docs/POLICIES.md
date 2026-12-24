@@ -7,22 +7,20 @@
 package's classifiers declare, and the README's toolchain badge states
 it.
 
-| Python | Core install | `[hybrid]`, `[hybrid-vision]`, `[enrichment]` | `[hybrid-plus]` (pdfplumber) |
-| :--- | :--- | :--- | :--- |
-| 3.10 | Supported | Installs without `litellm` | Installs without `pdfplumber` |
-| 3.11 | Supported | Supported | Supported |
-| 3.12 | Supported | Supported | Supported |
-| 3.13 | Supported | Supported | Supported |
-| 3.14 | Supported | Installs without `litellm` | Supported |
-| 3.15 | Supported, with pandas 3 | Installs without `litellm` | Supported |
+| Python | Core install | `[hybrid]`, `[hybrid-plus]`, `[hybrid-vision]`, `[enrichment]` |
+| :--- | :--- | :--- |
+| 3.10 | Supported | Installs without `litellm` |
+| 3.11 | Supported | Supported |
+| 3.12 | Supported | Supported |
+| 3.13 | Supported | Supported |
+| 3.14 | Supported | Installs without `litellm` |
+| 3.15 | Supported, with pandas 3 | Installs without `litellm` |
 
 Why the optional extras are narrower than the core:
 
 - `litellm` currently requires Python below 3.14 upstream, and the
   first `filelock` release without open advisories (4.2.1) needs
   Python 3.11. The LLM extras therefore need Python 3.11 to 3.13.
-- `pdfplumber` pulls Pillow, and the first Pillow without open
-  advisories (13.0.0) dropped Python 3.10.
 - pandas 2.3.3, the last 2.x release, has no Python 3.15 wheel, so on
   3.15 the core installs pandas 3 (3.0.6 or later) and numpy 2.5.2 or
   later. Python 3.10 to 3.14 keep pandas 2.
