@@ -34,7 +34,7 @@ If you'll touch `bankstatementparser/hybrid/`, install the relevant extra:
 # Text-LLM path (digital PDFs) — adds litellm + pypdf
 poetry install --with dev -E hybrid
 
-# Higher-fidelity table extraction — adds pdfplumber on top of [hybrid]
+# Higher-fidelity table extraction: adds pypdfium2 on top of [hybrid]
 poetry install --with dev -E hybrid-plus
 
 # Vision-LLM path (scanned/photocopied PDFs) — adds pypdfium2

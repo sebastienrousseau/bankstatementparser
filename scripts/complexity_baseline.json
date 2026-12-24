@@ -135,7 +135,7 @@
     "lines": 90
   },
   "bankstatementparser/hybrid/vision.py": {
-    "file_lines": 659
+    "file_lines": 649
   },
   "bankstatementparser/hybrid/vision.py::VisionExtractor._extract_strip": {
     "cognitive": 23,
@@ -143,7 +143,7 @@
     "lines": 95
   },
   "bankstatementparser/hybrid/vision.py::VisionExtractor._render_strips": {
-    "lines": 79
+    "lines": 74
   },
   "bankstatementparser/input_validator.py::InputValidator.validate_input_file_path": {
     "lines": 75

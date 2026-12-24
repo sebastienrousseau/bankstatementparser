@@ -50,11 +50,8 @@ polars = {version = ">=1.32.0,<3", optional = true}
 # litellm 1.108.3 is the first release that accepts filelock 4, and the
 # patched filelock needs Python 3.11, so the LLM extras do too.
 litellm = {version = ">=1.108.3", optional = true, python = ">=3.11,<3.14"}
-# CVE-2026-119206 and CVE-2026-119208: pypdf < 6.21.3.
-pypdf = {version = ">=6.21.3", optional = true}
-# pdfplumber pulls Pillow; the first Pillow without its open advisories
-# (13.0.0) needs Python 3.11, so hybrid-plus does too.
-pdfplumber = {version = ">=0.11.0", optional = true, python = ">=3.11"}
+# CVE-2026-119206, CVE-2026-119208, and CVE-2026-150312: pypdf < 7.2.0.
+pypdf = {version = ">=7.2.0", optional = true}
 pypdfium2 = {version = ">=4.30.0", optional = true}
 fastapi = {version = ">=0.115.0", optional = true}
 uvicorn = {version = ">=0.34.0", optional = true}
@@ -62,7 +59,6 @@ python-multipart = {version = ">=0.0.32", optional = true}
 pyarrow = {version = ">=14.0.0", optional = true}
 # Floors for packages the extras pull in transitively, set to the first
 # release without a published advisory so no affected version resolves.
-pillow = {version = ">=13.0.0", optional = true, python = ">=3.11"}
 certifi = {version = ">=2026.10.19", optional = true}
 aiohttp = {version = ">=3.14.4", optional = true, python = "<3.14"}
 # GHSA-69hj-f68j-2879 and GHSA-8mx5-7m5m-r77g: filelock < 4.2.1.
@@ -108,7 +104,7 @@ excel = ["openpyxl"]
 polars = ["polars"]
 parquet = ["pyarrow"]
 hybrid = ["litellm", "pypdf", "certifi", "aiohttp", "filelock"]
-hybrid-plus = ["litellm", "pypdf", "pdfplumber", "pillow", "certifi", "aiohttp", "filelock"]
+hybrid-plus = ["litellm", "pypdf", "pypdfium2", "certifi", "aiohttp", "filelock"]
 hybrid-vision = ["litellm", "pypdf", "pypdfium2", "certifi", "aiohttp", "filelock"]
 enrichment = ["litellm", "certifi", "aiohttp", "filelock"]
 api = ["fastapi", "uvicorn", "python-multipart", "opentelemetry-api"]

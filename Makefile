@@ -27,7 +27,7 @@ install-hooks:
 	git config core.hooksPath .githooks
 	@echo "pre-commit hook installed (.githooks/pre-commit)"
 
-# Install with all hybrid extras (litellm, pypdf, pdfplumber, pypdfium2).
+# Install with all hybrid extras (litellm, pypdf, pypdfium2).
 install-all:
 	poetry install --with dev -E excel -E hybrid-vision -E hybrid-plus -E polars
 

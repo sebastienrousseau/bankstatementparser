@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Removed `pillow` and `pdfplumber` from optional hybrid extras:
+  `bankstatementparser.hybrid._png` now encodes `pypdfium2` bitmaps and
+  strips directly to PNG via stdlib `struct` and `zlib`, and
+  `[hybrid-plus]` uses `pypdfium2` (`engine="pypdfium2"`).
+
 ## [0.0.38] - 2026-12-06
 
 ### Changed

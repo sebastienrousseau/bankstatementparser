@@ -256,7 +256,7 @@ def test_hybrid_07_scan_and_ingest() -> None:
     assert "Continuity status:" in out
 
 
-_PDF_GEN_DEPS = ("reportlab", "pypdfium2", "PIL")
+_PDF_GEN_DEPS = ("reportlab", "pypdfium2")
 
 
 def _ensure_sample_pdfs() -> None:
@@ -276,7 +276,7 @@ def _ensure_sample_pdfs() -> None:
 
 @pytest.mark.skipif(
     any(not _has(dep) for dep in _PDF_GEN_DEPS),
-    reason="requires reportlab, pypdfium2, and Pillow",
+    reason="requires reportlab and pypdfium2",
 )
 def test_hybrid_generate_sample_pdfs() -> None:
     _run_example(HYBRID_DIR / "generate_sample_pdfs.py")

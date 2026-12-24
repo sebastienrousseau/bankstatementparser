@@ -93,7 +93,7 @@ pip install 'bankstatementparser[polars]'
 # Add the text-LLM path for digital PDFs (litellm + pypdf)
 pip install 'bankstatementparser[hybrid]'
 
-# Add higher-fidelity table extraction (adds pdfplumber)
+# Add higher-fidelity table extraction (adds pypdfium2)
 pip install 'bankstatementparser[hybrid-plus]'
 
 # Add the multimodal vision path for scanned/photocopied PDFs (adds pypdfium2)
@@ -154,9 +154,6 @@ source completions/bankstatementparser.bash
 > therefore need Python **3.11 to 3.13**; on 3.10, 3.14 or 3.15 they
 > install without `litellm`. Use Python 3.11 to 3.13 for the full hybrid
 > pipeline; any supported version works for deterministic parsing.
-> The `pdfplumber` engine in `[hybrid-plus]` needs Python **3.11+**:
-> it pulls Pillow, whose first release without open advisories
-> (13.0.0) dropped 3.10, so on 3.10 the extra installs without it.
 
 ---
 
@@ -822,7 +819,7 @@ Signed commits are required. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ### Project layout
 
 ```text
-bankstatementparser/            Source code (55 modules)
+bankstatementparser/            Source code (56 modules)
 bankstatementparser/analytics/  Financial metrics, cash flow, cadence & anomaly detection
 bankstatementparser/parsers/    Modular statement parsers (CSV, MT940, MT942, BAI2, OFX/QFX)
 bankstatementparser/hybrid/     PDF pipeline: orchestrator, llm_extractor, vision, scanner, ollama_direct, verification
