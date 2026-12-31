@@ -265,6 +265,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Bind address (use 0.0.0.0 for container deployments)",
     )
     parser.add_argument("--port", type=int, default=8000, help="Port")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     return parser
 
 

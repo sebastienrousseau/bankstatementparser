@@ -9,7 +9,7 @@
 
 complete bankstatementparser \
         'c/--type=/(camt pain001 ingest review)/' \
-        'c/--/(help input max-size output review-below show-pii streaming type verbose)/' \
+        'c/--/(help input max-size output review-below show-pii streaming type verbose version)/' \
         'c/-/(- h v)/' \
         'n/--type/(camt pain001 ingest review)/' \
         'p/*/()/'

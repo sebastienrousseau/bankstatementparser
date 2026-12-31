@@ -18,7 +18,7 @@ crates.io, npm and other registries, which do not resolve relative paths.
 
 <p align="center">
   <a href="https://github.com/sebastienrousseau/bankstatementparser/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/bankstatementparser/quality-gates.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
-  <a href="https://pypi.org/project/bankstatementparser/"><img src="https://img.shields.io/pypi/v/bankstatementparser?style=for-the-badge&color=fc8d62&logo=python&v=0.0.38" alt="Registry" height="28" /></a>
+  <a href="https://pypi.org/project/bankstatementparser/"><img src="https://img.shields.io/pypi/v/bankstatementparser?style=for-the-badge&color=fc8d62&logo=python&v=0.0.39" alt="Registry" height="28" /></a>
   <a href="https://docs.bankstatementparser.com/"><img src="https://img.shields.io/badge/docs-user%20manual-0a7bbb?style=for-the-badge&labelColor=555555&logo=materialformkdocs" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/bankstatementparser"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/bankstatementparser?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
@@ -127,6 +127,12 @@ commands' own argument parsers:
 ```bash
 source completions/bankstatementparser.bash
 ```
+
+### Manual pages
+
+From a checkout, `make man` builds the pages of both commands, and
+`make PREFIX=$HOME/.local install` installs them with the launchers, so
+that `man bankstatementparser` works without a network.
 
 ### Package trackers
 
@@ -322,7 +328,7 @@ See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
 |---|---|
 | **PII redaction** | Names, IBANs, and addresses masked by default; opt in with `--show-pii` |
 | **Secure ZIP** | `iter_secure_xml_entries()` rejects zip bombs, encrypted entries, and suspicious compression ratios |
-| **Tested** | 1095 tests, coverage gated at 100% in CI on Linux, macOS and Windows, property-based testing with Hypothesis, and Atheris fuzzing of the parsers |
+| **Tested** | 1102 tests, coverage gated at 100% in CI on Linux, macOS and Windows, property-based testing with Hypothesis, and Atheris fuzzing of the parsers |
 
 ### How it works
 
@@ -819,7 +825,7 @@ Signed commits are required. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ### Project layout
 
 ```text
-bankstatementparser/            Source code (56 modules)
+bankstatementparser/            Source code (57 modules)
 bankstatementparser/analytics/  Financial metrics, cash flow, cadence & anomaly detection
 bankstatementparser/parsers/    Modular statement parsers (CSV, MT940, MT942, BAI2, OFX/QFX)
 bankstatementparser/hybrid/     PDF pipeline: orchestrator, llm_extractor, vision, scanner, ollama_direct, verification
@@ -833,7 +839,7 @@ docs/compliance/                ISO 13485 validation, risk register, traceabilit
 examples/                       14 deterministic + 9 hybrid runnable example scripts
 fuzz/                           Atheris fuzz target for the parsers
 scripts/                        SBOM generation, checksums, signature verification, release gates
-tests/                          1095 tests (unit, integration, property-based, security, hybrid mocks)
+tests/                          1102 tests (unit, integration, property-based, security, hybrid mocks)
 ```
 
 ---

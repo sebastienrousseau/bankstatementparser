@@ -7,7 +7,7 @@
 
 
 
-_shtab_bankstatementparser_option_strings=(-h --help --type --input --output --max-size --verbose -v --show-pii --streaming --review-below)
+_shtab_bankstatementparser_option_strings=(-h --help --version --type --input --output --max-size --verbose -v --show-pii --streaming --review-below)
 
 
 
@@ -15,6 +15,7 @@ _shtab_bankstatementparser___type_choices=(camt pain001 ingest review)
 
 _shtab_bankstatementparser__h_nargs=0
 _shtab_bankstatementparser___help_nargs=0
+_shtab_bankstatementparser___version_nargs=0
 _shtab_bankstatementparser___verbose_nargs=0
 _shtab_bankstatementparser__v_nargs=0
 _shtab_bankstatementparser___show_pii_nargs=0

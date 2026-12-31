@@ -22,7 +22,7 @@ flowchart LR
 | Module | Role |
 | :--- | :--- |
 | `bankstatementparser/__init__.py` | The public library API. `__all__` is the supported surface; `__version__` is a literal so the release gate can compare it with `pyproject.toml`. |
-| `cli.py` | The `bankstatementparser` console script (`--type camt`, `pain001`, `ingest`, `review`). Console output redacts PII unless `--show-pii` is given. |
+| `cli.py`, `_cli_args.py` | The `bankstatementparser` console script (`--type camt`, `pain001`, `ingest`, `review`). Console output redacts PII unless `--show-pii` is given. |
 | `api.py`, `api_limits.py`, `api_worker.py` | The optional FastAPI service (`bankstatementparser-api`, `[api]` extra). Uploads are streamed with a size cap, filenames reduced to a basename with an allowed suffix, and parsing runs in a `ProcessPoolExecutor` worker so a slow or hostile file cannot block the event loop. |
 
 The two console scripts build their argument parsers in

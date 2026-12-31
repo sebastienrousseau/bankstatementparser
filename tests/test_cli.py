@@ -3,6 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import pytest
+
 from bankstatementparser.cli import BankStatementCLI, main
 from bankstatementparser.input_validator import ValidationError
 
@@ -408,6 +410,18 @@ class TestBankStatementCLI(unittest.TestCase):
                 self.cli.run()
                 mock_exit.assert_called_with(1)
                 mock_print.assert_called()
+
+
+@pytest.mark.parametrize("option", ["--help", "--version"])
+def test_help_and_version_are_not_errors(option, capsys, monkeypatch):
+    """They answer on stdout and end with 0, not with an error."""
+    monkeypatch.setattr("sys.argv", ["bankstatementparser", option])
+    with pytest.raises(SystemExit) as ended:
+        BankStatementCLI().run()
+    assert not ended.value.code
+    said = capsys.readouterr()
+    assert "bankstatementparser" in said.out
+    assert "Error" not in said.out + said.err
 
 
 if __name__ == "__main__":

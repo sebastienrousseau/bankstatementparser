@@ -19,6 +19,7 @@ _shtab_bankstatementparser_api_options=(
   "(- : *)"{-h,--help}"[show this help message and exit]"
   "--host[Bind address (use 0.0.0.0 for container deployments)]:host:"
   "--port[Port]:port:"
+  "(- : *)--version[show program\'s version number and exit]"
 )
 
 # guard to ensure default positional specs are added only once per session

@@ -135,7 +135,7 @@ class TestReadmeAccuracy:
                 )
 
     def test_cli_type_choices_documented(self) -> None:
-        cli_py = _read(SRC_DIR / "cli.py")
+        cli_py = _read(SRC_DIR / "_cli_args.py")
         choices = re.search(r"choices=\[([^\]]+)\]", cli_py)
         assert choices is not None
         for choice in re.findall(r'"(\w+)"', choices.group(1)):
