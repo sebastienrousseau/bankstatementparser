@@ -404,7 +404,10 @@ jobs:
         run: poetry install --with dev -E api -E parquet -E hybrid
       - name: Verify optional imports and regressions
         run: |
-          poetry run python -c "import fastapi, python_multipart, httpx, pyarrow, pypdf"
+          poetry run python -c "import fastapi, python_multipart, httpx, pypdf"
+          # On Python 3.10 the parquet extra installs nothing: no pyarrow
+          # release for it is free of GHSA-9v8h-qqgm-4m35.
+          poetry run python -c "import sys, importlib.util as u; sys.exit((u.find_spec('pyarrow') is not None) != (sys.version_info >= (3, 11)))"
           poetry run pytest --no-cov tests/test_audit_regressions.py tests/test_api.py tests/test_parquet_export.py tests/test_export_privacy_streaming.py tests/test_forensics.py
       - name: Verify isolated installed wheel
         shell: bash

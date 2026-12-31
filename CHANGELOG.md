@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.40]
+
+### Security
+
+- The `parquet` extra needs pyarrow 26.0.1 or newer. Older releases have the
+  critical advisory GHSA-9v8h-qqgm-4m35.
+
+### Changed
+
+- The `parquet` extra needs Python 3.11 or newer, because pyarrow 26.0.1 does. The
+  package itself still supports Python 3.10. There the extra installs nothing,
+  and Parquet export says in one sentence that it needs Python 3.11.
+
+### Fixed
+
+- Without pyarrow, `export_parquet` offered `fastparquet` as a way out, but it
+  never uses it. It now names only the extra.
+- `setup.cfg` spells the author's name correctly.
+
 ## [0.0.39] - 2026-12-31
 
 ### Added

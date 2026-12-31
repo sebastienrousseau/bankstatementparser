@@ -3,6 +3,8 @@
 
 """Tests for Apache Parquet Columnar Export."""
 
+import importlib.util
+import sys
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -154,18 +156,50 @@ def test_base_parser_to_parquet_error_and_str() -> None:
     assert str(p) == "FailingParser(file='/fake/file.csv')"
 
 
+@pytest.mark.parametrize(
+    ("has_pyarrow", "said"),
+    [
+        (
+            True,
+            "Apache Parquet export requires 'pyarrow': "
+            "pip install 'bankstatementparser[parquet]'.",
+        ),
+        (
+            False,
+            "Apache Parquet export requires Python 3.11 or newer, because "
+            "the 'pyarrow' releases for Python 3.10 have a known "
+            "vulnerability.",
+        ),
+    ],
+)
 def test_export_parquet_raises_clear_import_error(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, has_pyarrow: bool, said: str
 ) -> None:
-    """Tests that missing pyarrow/fastparquet raises clear ImportError."""
+    """Without pyarrow, one sentence says what is missing on this Python."""
 
     def _raise_import_err(*args: Any, **kwargs: Any) -> None:
         raise ImportError("Unable to find a usable engine")
 
     monkeypatch.setattr(pd.DataFrame, "to_parquet", _raise_import_err)
-    with pytest.raises(
-        ImportError, match="Apache Parquet export requires 'pyarrow'"
-    ):
+    monkeypatch.setattr(
+        "bankstatementparser.export.parquet._EXTRA_HAS_PYARROW", has_pyarrow
+    )
+    with pytest.raises(ImportError) as raised:
+        export_parquet([{"a": 1}])
+    assert str(raised.value) == said
+
+
+@pytest.mark.skipif(
+    sys.version_info >= (3, 11)
+    or importlib.util.find_spec("pyarrow") is not None,
+    reason="this sentence is for Python 3.10 without pyarrow",
+)
+def test_python_3_10_without_pyarrow_names_the_python_it_needs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The real pandas error on Python 3.10 becomes the same sentence."""
+    monkeypatch.undo()
+    with pytest.raises(ImportError, match=r"requires Python 3\.11 or newer"):
         export_parquet([{"a": 1}])
 
 

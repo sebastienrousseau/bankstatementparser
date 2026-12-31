@@ -18,6 +18,7 @@ from bankstatementparser import (
     export_parquet_stream,
 )
 from bankstatementparser.cli import BankStatementCLI
+from bankstatementparser.export import parquet
 from bankstatementparser.privacy import redact_record
 
 
@@ -178,11 +179,14 @@ def test_streaming_parquet_configuration_and_missing_engine(
     def missing(name):
         raise ImportError("not installed")
 
-    monkeypatch.setattr(
-        "bankstatementparser.export.parquet.importlib.import_module", missing
-    )
-    with pytest.raises(ImportError, match="Install bankstatementparser"):
-        export_parquet_stream([], tmp_path / "out", schema=_Schema())
+    monkeypatch.setattr(parquet.importlib, "import_module", missing)
+    for has_pyarrow, needed in (
+        (True, r"pip install 'bankstatementparser\[parquet\]'"),
+        (False, "requires Python 3.11 or newer"),
+    ):
+        monkeypatch.setattr(parquet, "_EXTRA_HAS_PYARROW", has_pyarrow)
+        with pytest.raises(ImportError, match=needed):
+            export_parquet_stream([], tmp_path / "out", schema=_Schema())
 
 
 def test_real_streaming_parquet_decimal_schema_and_redaction(tmp_path) -> None:

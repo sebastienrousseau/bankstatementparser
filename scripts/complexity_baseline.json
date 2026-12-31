@@ -236,10 +236,6 @@
     "cyclomatic": 11,
     "lines": 79
   },
-  "scripts/verify_installed_wheel.py::verify": {
-    "cyclomatic": 12,
-    "lines": 82
-  },
   "tests/integration/test_supply_chain_tools.py::test_generate_sbom_script": {
     "cyclomatic": 11
   },

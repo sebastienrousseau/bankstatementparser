@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib
 import io
 import os
+import sys
 import tempfile
 from collections.abc import Iterable, Mapping
 from pathlib import Path
@@ -23,6 +24,23 @@ __all__ = [
     "export_parquet",
     "export_parquet_stream",
 ]
+
+# The pyarrow releases that install on Python 3.10 have a critical advisory
+# (GHSA-9v8h-qqgm-4m35), so the parquet extra installs nothing there.
+_EXTRA_HAS_PYARROW = sys.version_info >= (3, 11)
+
+
+def _missing_engine() -> str:
+    """Say in one sentence what Parquet export is missing here."""
+    if _EXTRA_HAS_PYARROW:
+        return (
+            "Apache Parquet export requires 'pyarrow': "
+            "pip install 'bankstatementparser[parquet]'."
+        )
+    return (
+        "Apache Parquet export requires Python 3.11 or newer, because the "
+        "'pyarrow' releases for Python 3.10 have a known vulnerability."
+    )
 
 
 class ParquetStreamWriter:
@@ -48,9 +66,7 @@ class ParquetStreamWriter:
             self._pa = importlib.import_module("pyarrow")
             self._pq = importlib.import_module("pyarrow.parquet")
         except ImportError as exc:
-            raise ImportError(
-                "Install bankstatementparser[parquet] for streaming Parquet export"
-            ) from exc
+            raise ImportError(_missing_engine()) from exc
 
         names = set(schema.names)
         if len(names) != len(schema.names):
@@ -188,6 +204,10 @@ def export_parquet(
 
     Returns:
         Parquet file contents as bytes.
+
+    Raises:
+        ImportError: If pyarrow is missing; on Python 3.10 the parquet extra
+            does not install it.
     """
     validated_destination = (
         InputValidator().validate_output_file_path(str(output_path))
@@ -210,10 +230,7 @@ def export_parquet(
     try:
         df.to_parquet(buf, compression=compression, engine="pyarrow")
     except ImportError as exc:
-        raise ImportError(
-            "Apache Parquet export requires 'pyarrow' or 'fastparquet'. "
-            "Install with: pip install 'bankstatementparser[parquet]' or pip install pyarrow"
-        ) from exc
+        raise ImportError(_missing_engine()) from exc
     parquet_bytes = buf.getvalue()
 
     if validated_destination is not None:

@@ -3,7 +3,8 @@
 ## Supported Versions
 
 | Version | Supported | Notes |
-| 0.0.39 (current) | Yes | Requires Python ≥ 3.10 (LLM extras: 3.11 to 3.13) |
+| 0.0.40 (current) | Yes | Requires Python ≥ 3.10 (LLM extras: 3.11 to 3.13; parquet extra: ≥ 3.11) |
+| 0.0.39 | Yes | Requires Python ≥ 3.10 (LLM extras: 3.11 to 3.13) |
 | 0.0.36 | Yes | Requires Python ≥ 3.10 (LLM extras: 3.11 to 3.13) |
 | 0.0.35 | Yes | Requires Python ≥ 3.10 (LLM extras: 3.11 to 3.13) |
 | 0.0.34 | Yes | Requires Python ≥ 3.10 (LLM extras: 3.11 to 3.13) |
