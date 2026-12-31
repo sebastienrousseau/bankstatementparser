@@ -18,7 +18,7 @@ crates.io, npm and other registries, which do not resolve relative paths.
 
 <p align="center">
   <a href="https://github.com/sebastienrousseau/bankstatementparser/actions"><img src="https://img.shields.io/github/actions/workflow/status/sebastienrousseau/bankstatementparser/quality-gates.yml?style=for-the-badge&logo=github" alt="Build" height="28" /></a>
-  <a href="https://pypi.org/project/bankstatementparser/"><img src="https://img.shields.io/pypi/v/bankstatementparser?style=for-the-badge&color=fc8d62&logo=python&v=0.0.39" alt="Registry" height="28" /></a>
+  <a href="https://pypi.org/project/bankstatementparser/"><img src="https://img.shields.io/pypi/v/bankstatementparser?style=for-the-badge&color=fc8d62&logo=python&v=0.0.40" alt="Registry" height="28" /></a>
   <a href="https://docs.bankstatementparser.com/"><img src="https://img.shields.io/badge/docs-user%20manual-0a7bbb?style=for-the-badge&labelColor=555555&logo=materialformkdocs" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/bankstatementparser"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/bankstatementparser?style=for-the-badge&label=OpenSSF%20Scorecard&logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" height="28" /></a>
@@ -84,7 +84,7 @@ Python: no `poppler`, no system libraries, no GPU.
 # Add Excel (.xlsx) export support (openpyxl)
 pip install 'bankstatementparser[excel]'
 
-# Add Apache Parquet export support (pyarrow)
+# Add Apache Parquet export support (pyarrow, Python 3.11 or newer)
 pip install 'bankstatementparser[parquet]'
 
 # Add Polars DataFrame export support
@@ -160,6 +160,10 @@ that `man bankstatementparser` works without a network.
 > therefore need Python **3.11 to 3.13**; on 3.10, 3.14 or 3.15 they
 > install without `litellm`. Use Python 3.11 to 3.13 for the full hybrid
 > pipeline; any supported version works for deterministic parsing.
+> The `[parquet]` extra needs Python **3.11 or newer**: the first
+> `pyarrow` release without the critical advisory GHSA-9v8h-qqgm-4m35
+> (26.0.1) dropped 3.10. On 3.10 the extra installs nothing, and Parquet
+> export says so.
 
 ---
 
@@ -328,7 +332,7 @@ See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for methodology and full results.
 |---|---|
 | **PII redaction** | Names, IBANs, and addresses masked by default; opt in with `--show-pii` |
 | **Secure ZIP** | `iter_secure_xml_entries()` rejects zip bombs, encrypted entries, and suspicious compression ratios |
-| **Tested** | 1102 tests, coverage gated at 100% in CI on Linux, macOS and Windows, property-based testing with Hypothesis, and Atheris fuzzing of the parsers |
+| **Tested** | 1105 tests, coverage gated at 100% in CI on Linux, macOS and Windows, property-based testing with Hypothesis, and Atheris fuzzing of the parsers |
 
 ### How it works
 
@@ -647,7 +651,8 @@ with ParquetStreamWriter("output_stream.parquet", schema=schema, batch_size=1000
         writer.write_record(tx.model_dump(include=set(schema.names)))
 ```
 
-Install with `pip install 'bankstatementparser[parquet]'`.
+Install with `pip install 'bankstatementparser[parquet]'`, on Python 3.11 or
+newer.
 
 #### hledger and beancount
 
@@ -839,7 +844,7 @@ docs/compliance/                ISO 13485 validation, risk register, traceabilit
 examples/                       14 deterministic + 9 hybrid runnable example scripts
 fuzz/                           Atheris fuzz target for the parsers
 scripts/                        SBOM generation, checksums, signature verification, release gates
-tests/                          1102 tests (unit, integration, property-based, security, hybrid mocks)
+tests/                          1105 tests (unit, integration, property-based, security, hybrid mocks)
 ```
 
 ---
