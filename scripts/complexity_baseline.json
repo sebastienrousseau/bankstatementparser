@@ -52,7 +52,7 @@
     "lines": 66
   },
   "bankstatementparser/cli.py": {
-    "file_lines": 892
+    "file_lines": 840
   },
   "bankstatementparser/cli.py::BankStatementCLI._parse_statement_file": {
     "cognitive": 40,
@@ -62,7 +62,7 @@
   "bankstatementparser/cli.py::BankStatementCLI.run": {
     "cognitive": 24,
     "cyclomatic": 20,
-    "lines": 123
+    "lines": 116
   },
   "bankstatementparser/cli.py::BankStatementCLI.run_ingest": {
     "cognitive": 22,
@@ -73,9 +73,6 @@
     "cognitive": 27,
     "cyclomatic": 24,
     "lines": 195
-  },
-  "bankstatementparser/cli.py::BankStatementCLI.setup_arg_parser": {
-    "lines": 69
   },
   "bankstatementparser/enrichment/categorizer.py::_build_enriched": {
     "cognitive": 20,

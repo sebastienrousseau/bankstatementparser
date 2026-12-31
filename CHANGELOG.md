@@ -5,10 +5,36 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.39] - 2026-12-31
+
+### Added
+
+- Manual pages, `bankstatementparser(1)` and `bankstatementparser-api(1)`. `make man` generates them from the
+  parser of the command line, with `scripts/gen_cli_docs.py`; what the
+  parser does not know (exit status, examples) is in
+  `scripts/man_pages.py`. A test compares each page with `--help`, in both
+  directions.
+- `GNUmakefile`: `make install` and `make uninstall` with `PREFIX` and
+  `DESTDIR` for the launchers and their pages, as in pain001. `make man-check`,
+  run in CI, installs into an empty folder and fails when a program has
+  no page or `man` gives a warning.
+- `--version` for `bankstatementparser` and `bankstatementparser-api`.
+
+### Fixed
+
+- `bankstatementparser --help` ended with status 1 and printed "Error:
+  Missing required arguments" after the help. It now ends with 0.
 
 ### Changed
 
+- With GNU make, `make install` is now the Unix install. For the
+  development environment, use `make -f Makefile install`.
+- The parser of `bankstatementparser` moves from `cli.py` to
+  `_cli_args.py`; `BankStatementCLI.setup_arg_parser` returns it.
+- pygments 2.21.1 and pyarrow 27.0.0 in `poetry.lock` and
+  `requirements.txt` (Dependabot #323).
+- The suite counts 1102 tests and the package 57 modules; `README.md` and
+  `FAQ.md` say so.
 - Removed `pillow` and `pdfplumber` from optional hybrid extras:
   `bankstatementparser.hybrid._png` now encodes `pypdfium2` bitmaps and
   strips directly to PNG via stdlib `struct` and `zlib`, and

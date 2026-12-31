@@ -17,6 +17,7 @@ _shtab_bankstatementparser_commands() {
 
 _shtab_bankstatementparser_options=(
   "(- : *)"{-h,--help}"[show this help message and exit]"
+  "(- : *)--version[show program\'s version number and exit]"
   "--type[Type of operation\: \"camt\"\/\"pain001\" for direct parsing, \"ingest\" for the hybrid pipeline, or \"review\" to walk through a saved IngestResult JSON and resolve discrepancies.]:type:(camt pain001 ingest review)"
   "--input[Path to the bank statement file.]:input:"
   "--output[Path to save parsed data\; if not provided, data is printed.]:output:"

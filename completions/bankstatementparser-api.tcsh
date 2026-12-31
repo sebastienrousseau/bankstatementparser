@@ -8,7 +8,7 @@
 
 
 complete bankstatementparser-api \
-        'c/--/(help host port)/' \
+        'c/--/(help host port version)/' \
         'c/-/(- h)/' \
          \
         'p/*/()/'

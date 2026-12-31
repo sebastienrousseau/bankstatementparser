@@ -44,6 +44,11 @@ jobs:
       - name: Mypy
         run: poetry run mypy bankstatementparser
 
+      # Installs into an empty folder; fails when a program has no manual
+      # page there or man says anything about it.
+      - name: Manual pages
+        run: make man-check
+
       - name: Complexity baseline
         run: python3 scripts/check_complexity.py
 

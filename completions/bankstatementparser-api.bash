@@ -7,7 +7,7 @@
 
 
 
-_shtab_bankstatementparser_api_option_strings=(-h --help --host --port)
+_shtab_bankstatementparser_api_option_strings=(-h --help --host --port --version)
 
 
 
@@ -15,6 +15,7 @@ _shtab_bankstatementparser_api_option_strings=(-h --help --host --port)
 
 _shtab_bankstatementparser_api__h_nargs=0
 _shtab_bankstatementparser_api___help_nargs=0
+_shtab_bankstatementparser_api___version_nargs=0
 
 
 # $1=COMP_WORDS[1]
