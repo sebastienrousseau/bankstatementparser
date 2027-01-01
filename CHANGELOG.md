@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- The CSV parser refuses a record with more than 1000 columns, and a line
+  longer than 1,048,576 characters, before it reads the file with pandas. One
+  short line of delimiters could use much CPU time and memory (CWE-400).
 - The `parquet` extra needs pyarrow 26.0.1 or newer. Older releases have the
   critical advisory GHSA-9v8h-qqgm-4m35.
 
