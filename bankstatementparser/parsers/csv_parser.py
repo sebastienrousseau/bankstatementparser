@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import csv
+import io
 from decimal import Decimal
 from pathlib import Path
 
@@ -34,6 +35,41 @@ from .common import (
     _read_validated_text,
     _require_amount,
 )
+
+# A bank export has a few dozen columns. pandas spends CPU and memory on
+# every column it builds, so wider input is refused before it gets there.
+MAX_CSV_COLUMNS = 1000
+MAX_CSV_LINE_CHARS = 1024 * 1024
+
+
+def _check_line_lengths(text: str) -> None:
+    """Refuse a line too long for the delimiter sniffer and the parser."""
+    for number, line in enumerate(text.splitlines(), start=1):
+        if len(line) > MAX_CSV_LINE_CHARS:
+            raise ValidationError(
+                f"CSV line {number} is longer than "
+                f"{MAX_CSV_LINE_CHARS} characters"
+            )
+
+
+def _check_column_count(text: str) -> None:
+    """Refuse a record with more than MAX_CSV_COLUMNS columns."""
+    first_line = next((x for x in text.splitlines() if x.strip()), "")
+    if not first_line:
+        return  # pandas reports an empty file
+    try:
+        delimiter = csv.Sniffer().sniff(first_line).delimiter
+        records = csv.reader(
+            io.StringIO(text, newline=""), delimiter=delimiter
+        )
+        for number, record in enumerate(records, start=1):
+            if len(record) > MAX_CSV_COLUMNS:
+                raise ValidationError(
+                    f"CSV record {number} has {len(record)} columns; "
+                    f"at most {MAX_CSV_COLUMNS} are allowed"
+                )
+    except csv.Error as exc:
+        raise ValidationError(f"CSV could not be read: {exc}") from exc
 
 
 class CsvStatementParser(BankStatementParser):
@@ -97,6 +133,9 @@ class CsvStatementParser(BankStatementParser):
         if self._parsed_df is not None:
             return self._parsed_df.copy()
 
+        _, text = _read_validated_text(self._path)
+        _check_line_lengths(text)
+        _check_column_count(text)
         try:
             raw_df = pd.read_csv(
                 self._path,
