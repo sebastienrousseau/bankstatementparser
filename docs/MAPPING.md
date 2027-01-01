@@ -10,7 +10,7 @@ Parsed by `CamtParser`. Output from `parse()` and `get_transactions()`.
 
 | DataFrame Column | XML Path | Type | Description |
 |---|---|---|---|
-| `Amount` | `Ntry/Amt` | Decimal | Transaction amount (negative for debits) |
+| `Amount` | `Ntry/Amt` | Decimal | Transaction amount (negative for debits, without rounding when applying the sign) |
 | `Currency` | `Ntry/Amt/@Ccy` | str | ISO 4217 currency code |
 | `DrCr` | `Ntry/CdtDbtInd` | str | `"CRDT"` (credit) or `"DBIT"` (debit) |
 | `Debtor` | `Ntry//Dbtr/Nm` | str | Debtor party name |

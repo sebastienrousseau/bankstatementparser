@@ -22,7 +22,7 @@ files.
 import logging
 import re
 from collections.abc import Generator
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from io import BytesIO
 from pathlib import Path
 from typing import Optional, Union, cast
@@ -428,7 +428,7 @@ class CamtParser(BankStatementParser):
             date = date_elems[0].text
             # Apply debit sign adjustment
             if cdt_dbt == "DBIT":
-                amount = -amount
+                amount = amount.copy_negate()
 
             description = self.definitions.get(code, "Unknown code")
 
@@ -710,7 +710,7 @@ class CamtParser(BankStatementParser):
                     )
 
                     if cdt_dbt == "DBIT":
-                        amount = -amount
+                        amount = amount.copy_negate()
 
                     if redact_pii:
                         if debtor_addr:
@@ -738,19 +738,23 @@ class CamtParser(BankStatementParser):
                 if len(tx_dtls_elems) > 1:
                     details = transactions[-len(tx_dtls_elems) :]
                     booked_total = (
-                        -entry_amount
+                        entry_amount.copy_negate()
                         if entry_cdt_dbt == "DBIT"
                         else entry_amount
                     )
+                    # A caller's low precision must not round the detail
+                    # sum before it is compared with the exact booked amount.
+                    with localcontext() as ctx:
+                        ctx.prec = max(ctx.prec, 28)
+                        detail_total = sum(
+                            (row["Amount"] for row in details), Decimal("0")
+                        )
                     if (
                         any(
                             row["Currency"] != entry_currency
                             for row in details
                         )
-                        or sum(
-                            (row["Amount"] for row in details), Decimal("0")
-                        )
-                        != booked_total
+                        or detail_total != booked_total
                     ):
                         raise ParserError(
                             "Batched detail amounts do not conserve the booked entry total"
@@ -791,7 +795,7 @@ class CamtParser(BankStatementParser):
                 )
 
                 if cdt_dbt == "DBIT":
-                    amount = -amount
+                    amount = amount.copy_negate()
 
                 if redact_pii:
                     if debtor_addr:
@@ -1073,7 +1077,7 @@ class CamtParser(BankStatementParser):
         cdt_dbt = cdt_dbt_elem.text if cdt_dbt_elem is not None else ""
 
         if cdt_dbt == "DBIT":
-            amount = -amount
+            amount = amount.copy_negate()
 
         # Party information — single find() per field.
         debtor = ""
