@@ -44,10 +44,12 @@ def test_overlong_line_is_refused(tmp_path: Path) -> None:
     _refused(tmp_path / "long.csv", f"{HEADER}\n{line}\n", "CSV line 2 is")
 
 
-def test_blank_file_is_left_to_pandas(tmp_path: Path) -> None:
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"], ids=["lf", "crlf"])
+def test_blank_file_is_left_to_pandas(tmp_path: Path, newline: bytes) -> None:
     path = tmp_path / "blank.csv"
-    path.write_text("\n\n", encoding="utf-8")
-    with pytest.raises(ValidationError, match="could not be determined"):
+    # pandas words this error differently for LF and CRLF line ends.
+    path.write_bytes(newline * 2)
+    with pytest.raises(ValidationError):
         create_parser(str(path), "csv").parse()
 
 
